@@ -4,7 +4,7 @@
 <title>tulip_bouquet</title>
 <style>html,body{margin:0;height:100%;background:#050505;overflow:hidden;color:#888;font:14px monospace}
 #s{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%)}canvas{position:absolute;left:0;top:0;width:100%;height:100%}</style></head>
-<body><div id="s"><canvas id="g"></canvas><canvas id="o"></canvas><canvas id="q"></canvas></div><input id="pw" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" style="position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;font-size:16px;border:0;padding:0"><div id="l" style="position:fixed;left:16px;top:16px">loading…</div>
+<body><div id="s"><canvas id="g"></canvas><canvas id="o"></canvas><canvas id="q"></canvas></div><input id="pw" type="text" inputmode="text" enterkeyhint="go" maxlength="20" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" style="position:fixed;left:0;top:0;width:100%;height:100%;opacity:0;font-size:16px;border:0;padding:0;margin:0;z-index:5;background:transparent;color:transparent;caret-color:transparent"><div id="l" style="position:fixed;left:16px;top:16px">loading…</div>
 <script>
 const q=document.getElementById("q"),qx=q.getContext("2d");let LOADED=false,T0=null,NYMODE=false;
 const TAU=Math.PI*2,W=1440,H=2560,CW=7,CHH=11,COLS=Math.ceil(W/CW),ROWS=Math.ceil(H/CHH),NC=COLS*ROWS,FOCAL=W*17/5.7;
@@ -177,7 +177,7 @@ function present(t,ph,sec){
     const shine=Math.pow(.5+.5*Math.sin(3*ph+TAU*g),2)*Math.sin(Math.PI*at);ox.globalAlpha=Math.max(0,shine*sm(.3,1,t));ox.fillText(".+*"[Math.floor(g*3)],px,py)}
   ox.globalAlpha=1;if(sec<2.2){ox.fillStyle=`rgba(0,0,0,${1-sm(0,2.2,sec)})`;ox.fillRect(0,0,W,H)}
 }
-function fit(){const w=Math.min(innerWidth,innerHeight*9/16),h=w*16/9,s=document.getElementById('s');s.style.width=w+'px';s.style.height=h+'px';
+let lw=0;function fit(){if(document.activeElement===document.getElementById('pw')&&innerWidth===lw)return;lw=innerWidth;const w=Math.min(innerWidth,innerHeight*9/16),h=w*16/9,s=document.getElementById('s');s.style.width=w+'px';s.style.height=h+'px';
   const px=Math.min(W,Math.round(w*(devicePixelRatio||1)));gc.width=oc.width=q.width=px;gc.height=oc.height=q.height=Math.round(px*H/W)}
 addEventListener('resize',fit);fit();
 // ---- GATE: password -> unlock -> story -> finale -> bouquet -> goodnight ----
@@ -218,7 +218,7 @@ function cine(lines,cy,big,loc,hold,mult=1){const w=q.width,u=w/26;let fs=u*(big
   qx.globalAlpha=1;qx.shadowBlur=0}
 function text(t,x,y,size,col,a=1,it=1){qx.globalAlpha=a;qx.font=(it?'italic ':'')+size+'px Georgia,serif';qx.textAlign='center';qx.textBaseline='middle';qx.fillStyle=`rgb(${col})`;qx.fillText(t,x,y);qx.globalAlpha=1}
 async function check(){if(busy||stage!=='pw')return;busy=1;let ok=false;try{const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(pw.value.trim().toLowerCase()));ok=[...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,'0')).join('')===PWH}catch(e){}
-  busy=0;if(ok){stage='unlock';ss=now;pw.blur();snd([523,659,784,1047],.12,5);pad()}else{pw.value='';wrongAt=now;wrongs++}}
+  busy=0;if(ok){stage='unlock';ss=now;pw.blur();pw.style.display='none';snd([523,659,784,1047],.12,5);pad()}else{pw.value='';wrongAt=now;wrongs++}}
 pw.addEventListener('keydown',e=>{if(e.key==='Enter')check()});
 addEventListener('pointerdown',e=>{
   if(stage==='pw')pw.focus();
